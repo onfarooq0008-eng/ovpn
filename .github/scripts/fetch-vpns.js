@@ -165,8 +165,9 @@ async function main() {
     if (!reachable[i]) continue;
 
     const c = candidates[i];
+    const countryCode = (c.parts[7] || 'XX').trim().toUpperCase() || 'XX';
     const safeHost = (c.hostname || c.ip || 'server').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const fileName = `${safeHost}_${c.ip.replace(/[^a-zA-Z0-9_-]/g, '_') || 'unknown'}.ovpn`;
+    const fileName = `${countryCode}_${safeHost}_${c.ip.replace(/[^a-zA-Z0-9_-]/g, '_') || 'unknown'}.ovpn`;
     const filePath = path.join(OVPN_DIR, fileName);
     fs.writeFileSync(filePath, c.config);
 
