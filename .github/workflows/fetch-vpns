@@ -1,0 +1,40 @@
+name: Fetch VPNGate OpenVPN Files
+
+on:
+  schedule:
+    - cron: '0 */4 * * *'   # run every 4 hours
+  workflow_dispatch:        # lets you run it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-vpns:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch VPNGate data and generate servers.json
+        run: node .github/scripts/fetch-vpns.js
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          if git status --porcelain | grep -q .; then
+            git add ovpn servers.json
+            git commit -m "chore: update VPNGate OpenVPN files and servers.json"
+            git push
+          else
+            echo "No changes to commit"
+          fi
